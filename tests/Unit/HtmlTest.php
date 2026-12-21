@@ -15,6 +15,8 @@ declare(strict_types=1);
 
 namespace Jkphl\HtmlShrink\Tests\Unit;
 
+use Dom\Element;
+use Dom\HTMLDocument;
 use Iterator;
 use Jkphl\HtmlShrink\Html;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -105,11 +107,60 @@ final class HtmlTest extends TestCase
         yield 'raw element in upper case' => ['<SCRIPT>a  b</script>c  d', '<SCRIPT>a  b</script>c d'];
         yield 'end tag right behind the beginning of one' => ['<script></</script>c  d', '<script></</script>c d'];
         yield 'raw element without an end' => ['a  b<script>c  d</scripts>  ', 'a b<script>c  d</scripts>  '];
+        foreach (self::scripts() as $name => $script) {
+            yield $name => [$script . "\n\n<p>g  h</p>", $script . ' <p>g h</p>'];
+        }
+
         foreach (['script', 'style', 'textarea', 'title', 'iframe', 'noembed', 'noframes', 'xmp'] as $name) {
             yield $name => [
                 \sprintf("<%1\$s>a  \n<!-- <pre> </%1\$sx> </b  c</%1\$s >d  e", $name),
                 \sprintf("<%1\$s>a  \n<!-- <pre> </%1\$sx> </b  c</%1\$s >d e", $name),
             ];
+        }
+    }
+
+    /**
+     * An element whose content is text ends where a browser sees its end, also within SVG
+     *
+     * @param string $kept   Markup that stays as it is
+     * @param string $shrunk Markup behind it that shrinks
+     *
+     * @return void
+     */
+    #[DataProvider('provideTexts')]
+    public function testFindsTheEndOfAText(string $kept, string $shrunk): void
+    {
+        self::assertSame($kept . str_replace('  ', ' ', $shrunk), (new Html())->shrink($kept . $shrunk));
+    }
+
+    /**
+     * Provide markup that stays and markup behind it that shrinks
+     *
+     * @return Iterator<string, array{string, string}>
+     */
+    public static function provideTexts(): Iterator
+    {
+        yield 'style with a comment' => ['<style><!-- <style></style>', 'a  b'];
+        yield 'title that closes itself' => ['<svg><title/></svg><pre><svg><title>a</title></svg>b  c</pre>', 'd  e'];
+        yield 'title with an attribute that closes itself' => ['<svg><g><title id="a" /></g>', 'a  b</svg>'];
+        yield 'title behind SVG within SVG' => ['<svg><svg></svg><title/>', 'a  b</svg>'];
+        yield 'title in SVG with content' => ['<svg><title>a  b</title></svg>', 'c  d'];
+        yield 'title with a slash outside of SVG' => ['<svg/><title/>a  <pre>b</title>', 'c  d'];
+        yield 'title with a slash behind SVG' => ['<svg></svg><title/>a  b</title>', 'c  d'];
+    }
+
+    /**
+     * A browser reads the same scripts before and after
+     *
+     * @return void
+     */
+    public function testScriptsKeepTheirText(): void
+    {
+        foreach (self::scripts() as $name => $script) {
+            $html = "<!DOCTYPE html><title>a</title>\n\n" . $script . "\n\n<p>g  h</p>";
+
+            self::assertSame(self::readScripts($html), self::readScripts((new Html())->shrink($html)), $name);
+            self::assertCount(1, self::readScripts($html), $name);
         }
     }
 
@@ -174,5 +225,50 @@ final class HtmlTest extends TestCase
         $script = '<script>' . str_repeat('a <  b; ', 300_000) . '</script>';
 
         self::assertSame($script . '<p>a b</p>', (new Html())->shrink($script . "<p>a \n b</p>"));
+    }
+
+    /**
+     * Scripts that go on behind an end tag, or end at one, by the rules for "<!--" and a script tag within a script
+     *
+     * @return Iterator<string, string>
+     */
+    private static function scripts(): Iterator
+    {
+        yield 'script tags in a comment of a script' => <<<'HTML'
+            <script>
+            <!--
+            document.write('<script src="x.js"></script>');
+            // comment
+            foo();
+            //-->
+            </script>
+            HTML;
+        yield 'script tag in a comment of JSON' => '<script>{"a": "<!-- <script>  b"}</script>  "}</script>';
+        yield 'script tags in upper case' => "<SCRIPT><!-- <SCRIPT>  a  </SCRIPT>  b\n//--></SCRIPT>";
+        yield 'two script tags in a comment' => '<script><!-- <script>a</script>  <script>b</script>  c --></script>';
+        yield 'comment that ends within the inner script' => '<script><!-- <script> --> a  </script>';
+        yield 'comment without a script tag' => '<script><!-- a  </script>';
+        yield 'script tag in front of the comment' => '<script>"<script>" <!-- a  </script>';
+        yield 'comment that ends at once' => '<script><!--> <script> a  </script>';
+        yield 'comment that ends with three dashes' => '<script><!-- a ---> <script> b  </script>';
+        yield 'element whose name begins with script' => '<script><!-- <scripts> a  </script>';
+        yield 'end tag whose name begins with script' => '<script><!-- <script></scripts>  a</script>  b</script>';
+    }
+
+    /**
+     * Read the text of the scripts of a document, as a browser does
+     *
+     * @param string $html Document
+     *
+     * @return list<string|null>
+     */
+    private static function readScripts(string $html): array
+    {
+        $document = HTMLDocument::createFromString($html, LIBXML_NOERROR);
+
+        return array_map(
+            static fn(Element $script): ?string => $script->textContent,
+            array_values(iterator_to_array($document->getElementsByTagName('script'))),
+        );
     }
 }

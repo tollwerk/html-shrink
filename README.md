@@ -33,7 +33,11 @@ Both classes implement the interface `Shrinker`:
 - **Whitespace:** Runs of whitespace in a text become one space, as a browser shows them. Non-breaking spaces stay.
 - **Unchanged:** tags with their attributes, and the content of `pre`, `textarea`, `script`, `style`, `title`, `iframe`, `noembed`, `noframes` and `xmp`.
 - **Invalid markup and fragments** stay as they are, apart from the whitespace. The class reads the markup once from start to end and does not build a tree.
-- **Limit:** A text that shows its line breaks through the CSS property `white-space` loses them.
+- **Limits:** The class does not know the CSS or the tree of the page. Whitespace, never another character, gets lost in
+  - a text that shows its line breaks through the CSS property `white-space`,
+  - a text within SVG with `xml:space="preserve"`,
+  - the rest of a `pre` behind a stray `</pre>` that a browser ignores, such as one in a table cell within the `pre`,
+  - the obsolete element `plaintext`.
 
 ### Comments
 
