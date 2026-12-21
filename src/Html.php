@@ -79,16 +79,18 @@ final readonly class Html implements Shrinker
         $length = \strlen($html);
         $shrunk = '';
         $preformatted = 0;
+        $svg = 0;
         $previous = '';
         for ($start = 0; $start < $length; $start = $end) {
-            $end = $this->tokenEnd($html, $start);
+            $end = $this->tokenEnd($html, $start, $svg > 0);
             $token = substr($html, $start, $end - $start);
             if ($preformatted === 0 && $this->isRemovable($token, $previous)) {
                 continue;
             }
 
             if ($this->isMarkup($token, 0)) {
-                $preformatted = max(0, $preformatted + $this->preformattedChange($token));
+                $preformatted = $this->depth('pre', $preformatted, $token);
+                $svg = $this->depth('svg', $svg, $token);
             } elseif ($preformatted === 0) {
                 $token = preg_replace('/[ \t\n\f\r]++/', ' ', $token) ?? $token;
                 // The space in front of a removed comment stands for the one behind it as well
@@ -105,14 +107,15 @@ final readonly class Html implements Shrinker
     /**
      * Find the end of the tag, comment or text at an offset
      *
-     * An element whose content is text ends in front of its end tag.
+     * An element whose content is text ends in front of its end tag. Within SVG it can close itself, as in "<title/>".
      *
      * @param string  $html  Markup
      * @param integer $start Offset
+     * @param boolean $isSvg The offset is within SVG
      *
      * @return integer Offset behind it
      */
-    private function tokenEnd(string $html, int $start): int
+    private function tokenEnd(string $html, int $start, bool $isSvg): int
     {
         if (!$this->isMarkup($html, $start)) {
             return $start + 1 + strcspn($html, '<', $start + 1);
@@ -129,7 +132,12 @@ final readonly class Html implements Shrinker
 
         $end = $this->tagEnd($html, $start);
 
-        return \in_array($name, self::RAW, true) ? $this->rawEnd($name, $html, $end) : $end;
+        if (!\in_array($name, self::RAW, true)
+            || ($isSvg && substr($html, $end - 2, 2) === '/>')) {
+            return $end;
+        }
+
+        return $name === 'script' ? $this->scriptEnd($html, $end) : $this->rawEnd($name, $html, $end);
     }
 
     /**
@@ -239,6 +247,41 @@ final readonly class Html implements Shrinker
     }
 
     /**
+     * Find the end of the content of a script
+     *
+     * Behind "<!--" in a script, a script tag and its end tag are text up to "-->", as old embedded scripts write them.
+     *
+     * @param string  $html  Markup
+     * @param integer $start Offset of the content
+     *
+     * @return integer Offset of the end tag
+     */
+    private function scriptEnd(string $html, int $start): int
+    {
+        $marks = '~<!--|-->|</?script(?=[ \t\n\f\r/>])~i';
+        $isComment = false;
+        $isNested = false;
+        while (preg_match($marks, $html, $matches, PREG_OFFSET_CAPTURE, $start) === 1) {
+            [$mark, $position] = $matches[0];
+            if ($mark === '<!--' || $mark === '-->') {
+                $isComment = $mark === '<!--';
+                $isNested = $isNested && $isComment;
+            } elseif ($mark[1] !== '/') {
+                $isNested = $isComment;
+            } elseif ($isNested) {
+                $isNested = false;
+            } else {
+                return $position;
+            }
+
+            // The dashes of "<!--" can end the comment as well, as in "<!-->"
+            $start = $position + 2;
+        }
+
+        return \strlen($html);
+    }
+
+    /**
      * Find the end of the next occurrence of a string
      *
      * @param string  $needle String
@@ -255,19 +298,23 @@ final readonly class Html implements Shrinker
     }
 
     /**
-     * Tell the change of the number of open pre elements
+     * Count the open elements of a name behind a tag or a comment
      *
-     * @param string $token Tag or comment
+     * @param string  $name  Name
+     * @param integer $depth Number in front of it
+     * @param string  $token Tag or comment
      *
-     * @return integer Change
+     * @return integer Number
      */
-    private function preformattedChange(string $token): int
+    private function depth(string $name, int $depth, string $token): int
     {
-        if (preg_match('~^<(/?)pre(?![^\s/>])~i', $token, $matches) !== 1) {
-            return 0;
+        if (preg_match('~^</' . $name . '(?![^\s/>])~i', $token) === 1) {
+            return max(0, $depth - 1);
         }
 
-        return $matches[1] === '' ? 1 : -1;
+        $closesItself = $name === 'svg' && str_ends_with($token, '/>');
+
+        return !$closesItself && preg_match('~^<' . $name . '(?![^\s/>])~i', $token) === 1 ? $depth + 1 : $depth;
     }
 
     /**
