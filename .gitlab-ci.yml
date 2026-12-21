@@ -17,6 +17,6 @@ stages:
   - release
 
 include:
-  - component: $CI_SERVER_FQDN/tollwerk/guidelines/base@1d8c35d3997585fb9e57889251364d2a6d22bbe8
-  - component: $CI_SERVER_FQDN/tollwerk/guidelines/php@1d8c35d3997585fb9e57889251364d2a6d22bbe8
-  - component: $CI_SERVER_FQDN/tollwerk/guidelines/release@1d8c35d3997585fb9e57889251364d2a6d22bbe8
+  - component: $CI_SERVER_FQDN/tollwerk/guidelines/base@f968035e21f5f0a714b76a72d28c971daac57644
+  - component: $CI_SERVER_FQDN/tollwerk/guidelines/php@f968035e21f5f0a714b76a72d28c971daac57644
+  - component: $CI_SERVER_FQDN/tollwerk/guidelines/release@f968035e21f5f0a714b76a72d28c971daac57644
