@@ -1,0 +1,6 @@
+{
+  "profiles": [
+    "php",
+    "php-library"
+  ]
+}

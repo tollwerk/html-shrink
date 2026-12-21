@@ -1,0 +1,15 @@
+{
+  "$schema": "vendor/infection/infection/resources/schema.json",
+  "source": {
+    // Replace with the namespaces that AGENTS.md names as core
+    "directories": ["src"]
+  },
+  "logs": {
+    "text": "infection.log"
+  },
+  "minMsi": 80,
+  "minCoveredMsi": 90,
+  "mutators": {
+    "@default": true
+  }
+}

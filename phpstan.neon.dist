@@ -1,0 +1,7 @@
+includes:
+  - vendor/tollwerk/guidelines/config/phpstan.neon
+
+parameters:
+  paths:
+    - src
+    - tests

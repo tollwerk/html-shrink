@@ -1,0 +1,18 @@
+# Dependencies
+/vendor/
+
+# Caches and reports of the checks
+/.cache/
+/.php-cs-fixer.cache
+/.phpunit.cache/
+/.rector.cache/
+/coverage/
+/infection.log
+
+# Local files of coding agents
+/.claude/
+/CLAUDE.md
+
+# IDEs and editors
+/.idea/
+/.vscode/

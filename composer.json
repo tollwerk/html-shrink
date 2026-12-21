@@ -1,0 +1,53 @@
+{
+    "name": "jkphl/html-shrink",
+    "description": "Shrinks HTML, from whitespace onwards, without dependencies",
+    "license": "MIT",
+    "type": "library",
+    "authors": [
+        {
+            "name": "Joschi Kuphal",
+            "email": "joschi@tollwerk.de",
+            "homepage": "https://jkphl.is",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": ">=8.5"
+    },
+    "require-dev": {
+        "tollwerk/guidelines": "dev-main"
+    },
+    "repositories": [
+        {
+            "name": "tollwerk-guidelines",
+            "type": "vcs",
+            "url": "git@code.tollwerk.net:tollwerk/guidelines.git"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Jkphl\\HtmlShrink\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Jkphl\\HtmlShrink\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "ergebnis/composer-normalize": true,
+            "infection/extension-installer": true,
+            "phpstan/extension-installer": true
+        },
+        "process-timeout": 0,
+        "sort-packages": true
+    },
+    "scripts": {
+        "post-install-cmd": "test ! -x vendor/bin/guidelines || vendor/bin/guidelines install",
+        "post-update-cmd": "test ! -x vendor/bin/guidelines || vendor/bin/guidelines install",
+        "check": "guidelines gate",
+        "fix": "guidelines fix"
+    }
+}
