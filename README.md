@@ -30,14 +30,45 @@ Both classes implement the interface `Shrinker`:
 
 ### `Html`
 
-- **Whitespace:** Runs of whitespace in a text become one space, as a browser shows them. Non-breaking spaces stay.
-- **Unchanged:** tags with their attributes, and the content of `pre`, `textarea`, `script`, `style`, `title`, `iframe`, `noembed`, `noframes` and `xmp`.
-- **Invalid markup and fragments** stay as they are, apart from the whitespace. The class reads the markup once from start to end and does not build a tree.
-- **Limits:** The class does not know the CSS or the tree of the page. Whitespace, never another character, gets lost in
+A browser reads the same elements, attributes and texts before and after, except for whitespace that it does not show.
+
+- **Whitespace:** Runs of whitespace in a text become one space. The space goes in the `head`, at the edges of the `body`, between the parts of a `select` and at the edges of its options. Non-breaking spaces stay.
+- **Tags:** The [optional tags](https://html.spec.whatwg.org/multipage/syntax.html#optional-tags) of HTML go, unless whitespace next to them makes them necessary. `</body>` and `</html>` stay, because other software looks for them.
+- **Attributes:** Quotes, empty values, the slash of void elements, repeated attributes and needless whitespace within a tag go. The values stay the same.
+- **Character references:** `&amp;` becomes `&` where no character reference can arise.
+- **Unchanged:** the content of `pre`, `textarea`, `script`, `style`, `title`, `iframe`, `noembed`, `noframes` and `xmp`, except for tags and character references within `pre`. The class shrinks neither CSS nor JavaScript, also not in attributes.
+- **Fragments** can begin and end within any element. The spaces at their edges stay, and so does every tag that depends on the markup around them.
+- **Invalid markup** never gets repaired. Behind markup whose elements a browser would move, such as end tags in the wrong order, every tag stays.
+
+The class reads the markup once from start to end and does not build a tree.
+
+Options go further, each with a risk that depends on the page:
+
+```php
+use Jkphl\HtmlShrink\Option;
+
+new Html(options: [Option::BlockWhitespace, Option::BooleanAttributes]);
+```
+
+| Option | Effect | Risk |
+| --- | --- | --- |
+| `BlockWhitespace` | Removes the whitespace next to the tags of blocks, list items and parts of tables, and with it most of their end tags | Elements that CSS shows in a line, such as list items with `inline-block`, move together, and so do words around a block that is hidden |
+| `BooleanAttributes` | Shortens `disabled="disabled"` to `disabled` | CSS and JavaScript that look for the value |
+| `ClassWhitespace` | Removes needless whitespace in `class` | CSS and JavaScript that compare the whole value |
+| `DefaultAttributes` | Removes default values, such as `method="get"` of a form or `type="text/javascript"` of a script, but never the type of an `input` | CSS and JavaScript that look for the attribute |
+| `EmptyAttributes` | Removes `class`, `id`, `style`, `dir` and event handlers without a value | CSS and JavaScript that look for the attribute |
+| `DocumentEndTags` | Removes `</body>` and `</html>` as well | Software that looks for these tags |
+| `KeepQuotes` | Keeps the quotes around values, which can make a page smaller after a compression with Brotli | None |
+
+**Limits:** The class does not know the CSS of the page or the markup around a fragment.
+
+- Whitespace, never another character, gets lost in
   - a text that shows its line breaks through the CSS property `white-space`,
   - a text within SVG with `xml:space="preserve"`,
   - the rest of a `pre` behind a stray `</pre>` that a browser ignores, such as one in a table cell within the `pre`,
-  - the obsolete element `plaintext`.
+  - the obsolete element `plaintext`,
+  - the end of the `body`, if a text follows behind `</body>`.
+- A fragment that begins with a part of a table, such as `<td>`, must be used within a table.
 
 ### Comments
 
@@ -48,7 +79,7 @@ new Html([]);                        // Removes every comment
 new Html(['INT_SCRIPT.', ' ###']);   // Keeps the placeholders of TYPO3
 ```
 
-TYPO3 marks the parts of a page it does not cache with `<!--INT_SCRIPT.…-->`, and the parts of the head and the foot of such a page with `<!-- ###TITLE…### -->` and the like. Kept comments stay byte by byte, so that TYPO3 finds them. A comment stays as well if the text around it would become a tag or a character reference without it, and within `pre`.
+TYPO3 marks the parts of a page it does not cache with `<!--INT_SCRIPT.…-->`, and the parts of the head and the foot of such a page with `<!-- ###TITLE…### -->` and the like. Kept comments stay byte by byte, so that TYPO3 finds them, and so do the spaces and tags next to them. A comment stays as well if the text around it would become a tag or a character reference without it, and within `pre`.
 
 ## Development
 

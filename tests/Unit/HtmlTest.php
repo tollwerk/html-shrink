@@ -19,7 +19,7 @@ use Dom\Element;
 use Dom\HTMLDocument;
 use Iterator;
 use Jkphl\HtmlShrink\Html;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversNamespace;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -33,7 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @license   https://spdx.org/licenses/MIT.html MIT
  * @link      https://code.tollwerk.net/joschi-kuphal/html-shrink
  */
-#[CoversClass(Html::class)]
+#[CoversNamespace('Jkphl\\HtmlShrink')]
 final class HtmlTest extends TestCase
 {
     /**
@@ -67,27 +67,27 @@ final class HtmlTest extends TestCase
         yield 'non-breaking spaces' => ["a\u{00A0}\u{00A0}\n b", "a\u{00A0}\u{00A0} b"];
         yield 'attributes' => [
             "<a title=\"x  >\n  y\" class='x  >  y'\n  id=a>b  c</a>",
-            "<a title=\"x  >\n  y\" class='x  >  y'\n  id=a>b c</a>",
+            "<a title=\"x  >\n  y\" class=\"x  >  y\" id=a>b c</a>",
         ];
         yield 'quote within a value without quotes' => ['<a id=x"y>b  c</a>', '<a id=x"y>b c</a>'];
-        yield 'equals sign within a value without quotes' => ['<a id=x="y  >b  c">', '<a id=x="y  >b c">'];
-        yield 'space around an equals sign' => ['<a title = "x  >  y">b  c', '<a title = "x  >  y">b c'];
+        yield 'equals sign within a value without quotes' => ['<a id=x="y  >b  c">', '<a id=x="y>b c">'];
+        yield 'space around an equals sign' => ['<a title = "x  >  y">b  c', '<a title="x  >  y">b c'];
         yield 'equals sign in front of a name' => ['<a ="x>b  c">', '<a ="x>b c">'];
         yield 'equals sign behind a value' => ['<a id="x"="y>b  c">', '<a id="x"="y>b c">'];
-        yield 'slash in front of a name' => ['<a / id="x  >  y">b  c', '<a / id="x  >  y">b c'];
+        yield 'slash in front of a name' => ['<a / id="x  >  y">b  c', '<a id="x  >  y">b c'];
         yield 'slash and equals sign in front of a name' => ['<a/="x>b  c">', '<a/="x>b c">'];
         yield 'two equals signs in front of a value' => ['<a =="x  >  y">b  c', '<a =="x  >  y">b c'];
-        yield 'space behind an equals sign' => ['<a title= "x  >  y">b  c', '<a title= "x  >  y">b c'];
+        yield 'space behind an equals sign' => ['<a title= "x  >  y">b  c', '<a title="x  >  y">b c'];
         yield 'value without quotes first' => ['<a id=x title="y  >  z">b  c', '<a id=x title="y  >  z">b c'];
-        yield 'empty value in quotes' => ['<a id="">b  c "d"', '<a id="">b c "d"'];
-        yield 'end tag with an attribute' => ['</p title="x  >  y">b  c', '</p title="x  >  y">b c'];
-        yield 'empty value' => ['<a id=>b  c</a>', '<a id=>b c</a>'];
+        yield 'empty value in quotes' => ['<a id="">b  c "d"', '<a id>b c "d"'];
+        yield 'end tag with an attribute' => ['</p title="x  >  y">b  c', '</p>b c'];
+        yield 'empty value' => ['<a id=>b  c</a>', '<a id>b c</a>'];
         yield 'tag without an end' => ['a  b<a id="x  y"  ', 'a b<a id="x  y"  '];
         yield 'value without an end' => ['a  b<a id="x  >  y', 'a b<a id="x  >  y'];
         yield 'name without an end' => ['a  b<a', 'a b<a'];
         yield 'less-than sign in a text' => ['a <  b <3  c <', 'a < b <3 c <'];
         yield 'less-than sign in a value' => ['<meta content="a  <3">b  c', '<meta content="a  <3">b c'];
-        yield 'doctype' => ["<!DOCTYPE  html>\n\n<html>", '<!DOCTYPE  html> <html>'];
+        yield 'doctype' => ["<!DOCTYPE  html>\n\n<html>", '<!DOCTYPE  html><html>'];
         yield 'processing instruction' => ['<?x  y="z>b  c"', '<?x  y="z>b c"'];
         yield 'end tag without a name' => ['</ x  y="z>b  c"', '</ x  y="z>b c"'];
         yield 'comment' => ["a  <!-- b  >\n  c -->  d", "a <!-- b  >\n  c --> d"];
@@ -99,7 +99,7 @@ final class HtmlTest extends TestCase
         yield 'comment without an end' => ['a  b<!-- c  d -', 'a b<!-- c  d -'];
         yield 'pre' => [
             "a  b<PRE class=x>c  <b>d  e</b>\n\n<!-- </pre> -->  f</PRE\n>g  h",
-            "a b<PRE class=x>c  <b>d  e</b>\n\n<!-- </pre> -->  f</PRE\n>g h",
+            "a b<PRE class=x>c  <b>d  e</b>\n\n<!-- </pre> -->  f</PRE>g h",
         ];
         yield 'pre in a pre' => ['<pre>a  <pre>b  </pre>c  </pre>d  e', '<pre>a  <pre>b  </pre>c  </pre>d e'];
         yield 'end of a pre that is not open' => ['</pre><pre>a  b</pre>c  d', '</pre><pre>a  b</pre>c d'];
@@ -114,7 +114,7 @@ final class HtmlTest extends TestCase
         foreach (['script', 'style', 'textarea', 'title', 'iframe', 'noembed', 'noframes', 'xmp'] as $name) {
             yield $name => [
                 \sprintf("<%1\$s>a  \n<!-- <pre> </%1\$sx> </b  c</%1\$s >d  e", $name),
-                \sprintf("<%1\$s>a  \n<!-- <pre> </%1\$sx> </b  c</%1\$s >d e", $name),
+                \sprintf("<%1\$s>a  \n<!-- <pre> </%1\$sx> </b  c</%1\$s>d e", $name),
             ];
         }
     }
@@ -142,10 +142,13 @@ final class HtmlTest extends TestCase
     {
         yield 'style with a comment' => ['<style><!-- <style></style>', 'a  b'];
         yield 'title that closes itself' => ['<svg><title/></svg><pre><svg><title>a</title></svg>b  c</pre>', 'd  e'];
-        yield 'title with an attribute that closes itself' => ['<svg><g><title id="a" /></g>', 'a  b</svg>'];
+        yield 'title with an attribute that closes itself' => ['<svg><g><title id=a /></g>', 'a  b</svg>'];
         yield 'title behind SVG within SVG' => ['<svg><svg></svg><title/>', 'a  b</svg>'];
         yield 'title in SVG with content' => ['<svg><title>a  b</title></svg>', 'c  d'];
         yield 'title with a slash outside of SVG' => ['<svg/><title/>a  <pre>b</title>', 'c  d'];
+        yield 'title with a slash within another element' => ['<p><title/>a  b</title>', 'c  d'];
+        yield 'title that closes itself behind a stray end tag of SVG' => ['</svg><svg><title/></svg>', 'a  b'];
+        yield 'end tag of another element' => ['<textarea></b>a  b</textarea>', 'c  d'];
         yield 'title with a slash behind SVG' => ['<svg></svg><title/>a  b</title>', 'c  d'];
     }
 

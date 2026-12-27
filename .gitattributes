@@ -5,6 +5,7 @@
 *.md   text diff=markdown
 
 # Leave out of Composer dist archives
+/docs                   export-ignore
 /tests                  export-ignore
 /.editorconfig          export-ignore
 /.gitattributes         export-ignore

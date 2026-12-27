@@ -5,6 +5,8 @@ All notable changes to this project are documented in this file. The format foll
 ## Unreleased
 
 - `Html` shrinks whitespace by the rules of HTML, and removes comments on request, except those that begin with given strings.
+- `Html` removes the tags, quotes and slashes that HTML does not need, repeated attributes, and whitespace that a browser never shows, in documents and in fragments.
+- `Option` lets `Html` remove whitespace next to blocks, needless values and attributes, `</body>` and `</html>`, or keep the quotes around values.
 - `Html` reads a script to its end as a browser does: Behind `<!--` in a script, a script tag and its end tag are text.
 - `Html` lets an element such as `<title/>` within SVG close itself, so that a `pre` behind it keeps its whitespace.
 - `Sourceopt` repeats the output of the TYPO3 extension `sourceopt` 5.2.1 with `formatHtml = 1`.
