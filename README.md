@@ -2,15 +2,13 @@
 
 `jkphl/html-shrink` shrinks HTML: a string goes in, a smaller string comes out. It works with every framework, or without one, and has no dependencies.
 
-**Status:** in development, no release yet.
-
 ## Installation
 
 Requirements: PHP 8.5 or later and Composer.
 
 ```sh
 composer config repositories.html-shrink vcs git@code.tollwerk.net:joschi-kuphal/html-shrink.git
-composer require jkphl/html-shrink:dev-main
+composer require jkphl/html-shrink
 ```
 
 ## Usage

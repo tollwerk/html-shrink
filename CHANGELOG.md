@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## Unreleased
 
+## 1.0.0 - 2026-12-27
+
 - `Html` shrinks whitespace by the rules of HTML, and removes comments on request, except those that begin with given strings.
 - `Html` removes the tags, quotes and slashes that HTML does not need, repeated attributes, and whitespace that a browser never shows, in documents and in fragments.
 - `Option` lets `Html` remove whitespace next to blocks, needless values and attributes, `</head>`, `<body>`, `</body>` and `</html>`, shrink HTML in scripts with the type `text/html`, or keep the quotes around values.
