@@ -61,7 +61,7 @@ final class WhitespaceTest extends TestCase
         yield 'head' => [
             "<!DOCTYPE html>\n<html lang=\"a\">\n<head class=\"b\">\n<title>c  d</title>\n<meta>\n"
                 . "</head>\n<body class=\"e\">",
-            '<!DOCTYPE html><html lang=a><head class=b><title>c  d</title><meta><body class=e>',
+            '<!DOCTYPE html><html lang=a><head class=b><title>c  d</title><meta></head><body class=e>',
         ];
         yield 'head without tags' => [
             "<!DOCTYPE html>\n<title>a</title>\n<link>\n<p>b",

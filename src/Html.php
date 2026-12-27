@@ -15,6 +15,8 @@ declare(strict_types=1);
 
 namespace Jkphl\HtmlShrink;
 
+use Generator;
+
 /**
  * Shrinks HTML by the rules of HTML
  *
@@ -59,11 +61,15 @@ final readonly class Html implements Shrinker
     {
         // The order matters: A comment separates texts, and attributes and whitespace make tags necessary
         $tokens = new Tokenizer()->tokenize($html);
+        $tokens = $this->has(Option::HtmlScripts) ? $this->shrinkScripts($tokens) : $tokens;
         $tokens = new Comments($this->keptComments)->remove($tokens);
         $tokens = new Attributes($this->options)->shorten($tokens);
         $tokens = new Nesting()->follow($tokens);
         $tokens = new Whitespace($this->has(Option::BlockWhitespace))->shrink($tokens);
-        $tokens = new OptionalTags($this->has(Option::DocumentEndTags))->remove($tokens);
+        $tokens = new OptionalTags(
+            $this->has(Option::DocumentEndTags),
+            $this->has(Option::BodyStartTag),
+        )->remove($tokens);
         $writer = new Writer($this->has(Option::KeepQuotes));
         $shrunk = '';
         foreach ($tokens as $token) {
@@ -71,6 +77,43 @@ final readonly class Html implements Shrinker
         }
 
         return $shrunk;
+    }
+
+    /**
+     * Shrink the scripts that hold HTML
+     *
+     * @param iterable<Token> $tokens Tokens
+     *
+     * @return Generator<integer, Token> Tokens
+     */
+    private function shrinkScripts(iterable $tokens): Generator
+    {
+        $isHtml = false;
+        foreach ($tokens as $token) {
+            yield $isHtml && $token->type === TokenType::RawText
+                ? $token->withSource($this->shrink($token->source))
+                : $token;
+            $isHtml = $token->starts(['script']) && $this->holdsHtml($token);
+        }
+    }
+
+    /**
+     * Test for a script that holds HTML
+     *
+     * @param Token $script Start tag of the script
+     *
+     * @return boolean Its type is text/html
+     */
+    private function holdsHtml(Token $script): bool
+    {
+        foreach ($script->attributes ?? [] as $attribute) {
+            if (strtolower($attribute->name) === 'type') {
+                // The first attribute of a name counts
+                return strtolower(trim($attribute->value, Tokenizer::WHITESPACE)) === 'text/html';
+            }
+        }
+
+        return false;
     }
 
     /**

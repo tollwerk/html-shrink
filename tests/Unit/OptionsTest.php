@@ -71,6 +71,10 @@ final class OptionsTest extends TestCase
             '<div> <p> a <i>b</i> </p> <p>c</p> d <hr> e </div>',
             '<div><p>a <i>b</i><p>c</p>d<hr>e</div>',
         ];
+        yield 'elements that text browsers show in the line' => [
+            '<div> <details> <summary> a </summary> b </details> <section> <p>c</p> </section> </div>',
+            '<div><details> <summary> a </summary> b </details> <section><p>c</p></section></div>',
+        ];
         yield 'text around pre' => [
             'a <pre> b </pre> c',
             'a<pre> b </pre>c',
@@ -286,6 +290,69 @@ final class OptionsTest extends TestCase
         yield 'second attribute of the same name' => [
             '<form method="get" method="post"></form>',
             '<form></form>',
+        ];
+    }
+
+    /**
+     * HtmlScripts shrinks a script that holds HTML, with the other options
+     *
+     * @param string $html     Markup
+     * @param string $expected Expected markup
+     *
+     * @return void
+     */
+    #[DataProvider('provideHtmlScripts')]
+    public function testHtmlScripts(string $html, string $expected): void
+    {
+        $shrinker = new Html(options: [Option::HtmlScripts, Option::BlockWhitespace]);
+
+        self::assertSame($expected, $shrinker->shrink($html));
+        self::assertSame($expected, $shrinker->shrink($expected));
+    }
+
+    /**
+     * Provide markup and what is left of it
+     *
+     * @return Iterator<string, array{string, string}>
+     */
+    public static function provideHtmlScripts(): Iterator
+    {
+        yield 'list' => [
+            '<script type="text/html" data-a=""><ul class="b">  <li>c</li>  <li>d</li>  </ul></script>',
+            '<script type=text/html data-a><ul class=b><li>c<li>d</ul></script>',
+        ];
+        yield 'type in another spelling' => [
+            '<SCRIPT TYPE=" Text/HTML "><b class="a">b</b></SCRIPT>',
+            '<SCRIPT TYPE=" Text/HTML "><b class=a>b</b></SCRIPT>',
+        ];
+        yield 'end of the script is no end of a paragraph' => [
+            '<script type="text/html"><p>a</p></script>',
+            '<script type=text/html><p>a</p></script>',
+        ];
+        yield 'script within a comment' => [
+            '<script type="text/html"><!-- <script>  a  </script> -->  <b>  c</b></script>',
+            '<script type=text/html><!-- <script>  a  </script> --> <b> c</b></script>',
+        ];
+        yield 'nothing' => [
+            '<script type="text/html"></script>  <b>a</b>',
+            '<script type=text/html></script> <b>a</b>',
+        ];
+        yield 'JavaScript' => ['<script>a = "<b  >  c";</script>', '<script>a = "<b  >  c";</script>'];
+        yield 'module' => [
+            '<script type=module>a = "<b  >  c";</script>',
+            '<script type=module>a = "<b  >  c";</script>',
+        ];
+        yield 'data' => [
+            '<script type=application/ld+json>{"a":  "<b  >"}</script>',
+            '<script type=application/ld+json>{"a":  "<b  >"}</script>',
+        ];
+        yield 'second type' => [
+            '<script type=module type=text/html>a  b</script>',
+            '<script type=module>a  b</script>',
+        ];
+        yield 'text field' => [
+            '<textarea type=text/html>a  b</textarea>',
+            '<textarea type=text/html>a  b</textarea>',
         ];
     }
 

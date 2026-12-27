@@ -37,7 +37,8 @@ final readonly class OptionalTags
     /**
      * Elements whose start tag makes the end tag in front of it optional
      *
-     * The standard names form as well, but a browser ignores a form within a form.
+     * The standard names form as well, but a browser ignores a form within a form. It also names elements such as
+     * section and details for a paragraph, but text browsers do not know them and would not end its line.
      *
      * @var array<non-empty-string, list<non-empty-string>>
      */
@@ -46,9 +47,8 @@ final readonly class OptionalTags
         'dt' => ['dt', 'dd'],
         'dd' => ['dt', 'dd'],
         'p' => [
-            'address', 'article', 'aside', 'blockquote', 'details', 'dialog', 'div', 'dl', 'fieldset', 'figcaption',
-            'figure', 'footer', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'header', 'hgroup', 'hr', 'main', 'menu', 'nav',
-            'ol', 'p', 'pre', 'search', 'section', 'ul',
+            'address', 'blockquote', 'div', 'dl', 'fieldset', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'menu', 'ol',
+            'p', 'pre', 'ul',
         ],
         'rt' => ['rt', 'rp'],
         'rp' => ['rt', 'rp'],
@@ -67,6 +67,8 @@ final readonly class OptionalTags
     /**
      * Elements in which an end tag is optional; an empty name stands for the unknown element around a fragment
      *
+     * As above, those that text browsers do not know are missing for a paragraph.
+     *
      * @var array<non-empty-string, list<string>>
      */
     private const array PARENTS = [
@@ -74,8 +76,7 @@ final readonly class OptionalTags
         'dt' => ['dl', 'div', ''],
         'dd' => ['dl', 'div', ''],
         'p' => [
-            'address', 'article', 'aside', 'blockquote', 'caption', 'dd', 'details', 'dialog', 'div', 'dt', 'fieldset',
-            'figcaption', 'figure', 'footer', 'form', 'header', 'li', 'main', 'nav', 'search', 'section', 'td', 'th',
+            'address', 'blockquote', 'caption', 'dd', 'div', 'dt', 'fieldset', 'form', 'li', 'td', 'th',
         ],
         'rt' => ['ruby'],
         'rp' => ['ruby'],
@@ -101,9 +102,10 @@ final readonly class OptionalTags
     /**
      * Constructor
      *
-     * @param boolean $isDocumentEndRemovable Remove the end tags of body and html
+     * @param boolean $isDocumentEndRemovable Remove the end tags of head, body and html
+     * @param boolean $isBodyStartRemovable   Remove the start tag of body
      */
-    public function __construct(private bool $isDocumentEndRemovable) {}
+    public function __construct(private bool $isDocumentEndRemovable, private bool $isBodyStartRemovable) {}
 
     /**
      * Remove the tags
@@ -193,7 +195,8 @@ final readonly class OptionalTags
             'head' => $isBeforeBody && $place->name !== 'head'
                 && ($next->type === TokenType::StartTag || $next->ends(['head']))
                 && !$next->starts(['html', 'head']),
-            'body' => $isBeforeBody && ($next->ends(['body', 'html']) || $this->isContentOfBody($next)),
+            'body' => $this->isBodyStartRemovable && $isBeforeBody
+                && ($next->ends(['body', 'html']) || $this->isContentOfBody($next)),
             'colgroup' => $place->name === 'table' && $next->starts(['col']) && $removed !== 'colgroup',
             'tbody' => $place->name === 'table' && $next->starts(['tr'])
                 && !\in_array($removed, ['thead', 'tbody', 'tfoot'], true),
@@ -230,7 +233,7 @@ final readonly class OptionalTags
     {
         $name = $place->name;
         if ($name === 'head') {
-            return $next->starts(['body']) || $this->isContentOfBody($next);
+            return $this->isDocumentEndRemovable && ($next->starts(['body']) || $this->isContentOfBody($next));
         }
 
         $parent = $place->parent;

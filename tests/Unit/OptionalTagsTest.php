@@ -65,11 +65,11 @@ final class OptionalTagsTest extends TestCase
     {
         yield 'document' => [
             '<!DOCTYPE html><html><head><title>a</title></head><body><p>b</p></body></html>',
-            '<!DOCTYPE html><title>a</title><p>b</p></body></html>',
+            '<!DOCTYPE html><title>a</title></head><body><p>b</p></body></html>',
         ];
         yield 'tags of the document with attributes' => [
             '<!DOCTYPE html><html lang="a"><head><title>b</title></head><body id="c">d',
-            '<!DOCTYPE html><html lang=a><title>b</title><body id=c>d',
+            '<!DOCTYPE html><html lang=a><title>b</title></head><body id=c>d',
         ];
         yield 'noscript behind the head' => [
             '<!DOCTYPE html><head></head><noscript><p>a</p></noscript><ul><li>b</li></ul>',
@@ -89,12 +89,15 @@ final class OptionalTagsTest extends TestCase
         ];
         yield 'document without a doctype' => [
             '<html><head><title>a</title></head><body>b',
-            '<html><title>a</title>b',
+            '<html><title>a</title></head><body>b',
         ];
-        yield 'head without content' => ['<!DOCTYPE html><html><head></head><body>a', '<!DOCTYPE html>a'];
+        yield 'head without content' => [
+            '<!DOCTYPE html><html><head></head><body>a',
+            '<!DOCTYPE html></head><body>a',
+        ];
         yield 'body that begins with a script' => [
             '<!DOCTYPE html><head><title>a</title></head><body><script></script>',
-            '<!DOCTYPE html><title>a</title><body><script></script>',
+            '<!DOCTYPE html><title>a</title></head><body><script></script>',
         ];
         yield 'head in front of a script' => [
             '<!DOCTYPE html><html lang=a><head class=b></head><script></script>',
@@ -102,15 +105,15 @@ final class OptionalTagsTest extends TestCase
         ];
         yield 'body that begins with a comment' => [
             '<!DOCTYPE html><html><head></head><body><!-- a -->',
-            '<!DOCTYPE html><body><!-- a -->',
+            '<!DOCTYPE html></head><body><!-- a -->',
         ];
         yield 'comment in html' => [
             '<!DOCTYPE html><html><!-- a --><head><!-- b --><title>c</title></head><!-- d --><body>e',
-            '<!DOCTYPE html><html><!-- a --><head><!-- b --><title>c</title></head><!-- d -->e',
+            '<!DOCTYPE html><html><!-- a --><head><!-- b --><title>c</title></head><!-- d --><body>e',
         ];
         yield 'empty body' => [
             '<!DOCTYPE html><html><head><title>a</title></head><body></body></html>',
-            '<!DOCTYPE html><title>a</title></body></html>',
+            '<!DOCTYPE html><title>a</title></head><body></body></html>',
         ];
         yield 'document that ends with a start tag' => ['<!DOCTYPE html><html>', '<!DOCTYPE html><html>'];
         yield 'stray end tag of the head' => [
@@ -152,6 +155,10 @@ final class OptionalTagsTest extends TestCase
      */
     public static function provideTagsOfParagraphs(): Iterator
     {
+        yield 'elements that text browsers do not know' => [
+            '<div><details><p>a</p></details><p>b</p><section><p>c</p></section></div>',
+            '<div><details><p>a</p></details><p>b</p><section><p>c</p></section></div>',
+        ];
         yield 'paragraphs' => ['<div><p>a</p><p>b</p><ul></ul><p>c</p></div>', '<div><p>a<p>b<ul></ul><p>c</div>'];
         yield 'headings' => [
             '<h1>a</h1><h2>b</h2><ul><li>c</li></ul>',
@@ -341,17 +348,73 @@ final class OptionalTagsTest extends TestCase
     }
 
     /**
-     * The end of the document goes on request
+     * The tags of the document that other software looks for go on request
+     *
+     * @param string $html     Markup
+     * @param string $expected Expected markup
      *
      * @return void
      */
-    public function testRemovesTheEndOfTheDocument(): void
+    #[DataProvider('provideTagsForOtherSoftware')]
+    public function testRemovesTheTagsOfTheDocument(string $html, string $expected): void
     {
-        $shrinker = new Html(options: [Option::DocumentEndTags]);
+        $shrinker = new Html(options: [Option::DocumentEndTags, Option::BodyStartTag]);
 
-        self::assertSame('<!DOCTYPE html>a', $shrinker->shrink("<!DOCTYPE html><body>a\n</body>\n</html>\n"));
-        self::assertSame('a</div>', $shrinker->shrink('a</div></body></html>'));
-        self::assertSame('a</body><!-- b -->', $shrinker->shrink('a</body><!-- b --></html>'));
-        self::assertSame('a</body><p>b', $shrinker->shrink('a</body><p>b'));
+        self::assertSame($expected, $shrinker->shrink($html));
+        self::assertSame($expected, $shrinker->shrink($expected));
+    }
+
+    /**
+     * Provide documents and what is left of them without the tags that other software looks for
+     *
+     * @return Iterator<string, array{string, string}>
+     */
+    public static function provideTagsForOtherSoftware(): Iterator
+    {
+        yield 'document' => [
+            '<!DOCTYPE html><html><head><title>a</title></head><body><p>b</p></body></html>',
+            '<!DOCTYPE html><title>a</title><p>b</p>',
+        ];
+        yield 'whitespace' => ["<!DOCTYPE html><body>a\n</body>\n</html>\n", '<!DOCTYPE html>a'];
+        yield 'attributes' => [
+            '<!DOCTYPE html><html lang="a"><head><title>b</title></head><body id="c">d',
+            '<!DOCTYPE html><html lang=a><title>b</title><body id=c>d',
+        ];
+        yield 'without a doctype' => ['<html><head><title>a</title></head><body>b', '<html><title>a</title>b'];
+        yield 'head without content' => ['<!DOCTYPE html><html><head></head><body>a', '<!DOCTYPE html>a'];
+        yield 'body without content' => [
+            '<!DOCTYPE html><html><head><title>a</title></head><body></body></html>',
+            '<!DOCTYPE html><title>a</title>',
+        ];
+        yield 'body that begins with a script' => [
+            '<!DOCTYPE html><head><title>a</title></head><body><script></script>',
+            '<!DOCTYPE html><title>a</title><body><script></script>',
+        ];
+        yield 'body that begins with a comment' => [
+            '<!DOCTYPE html><html><head></head><body><!-- a -->',
+            '<!DOCTYPE html><body><!-- a -->',
+        ];
+        yield 'end of a fragment' => ['a</div></body></html>', 'a</div>'];
+        yield 'comment behind the body' => ['a</body><!-- b --></html>', 'a</body><!-- b -->'];
+        yield 'text behind the body' => ['a</body><p>b', 'a</body><p>b'];
+    }
+
+    /**
+     * The end tags of the document and the start tag of its body go independently
+     *
+     * @return void
+     */
+    public function testRemovesTheTagsOfTheDocumentIndependently(): void
+    {
+        $html = '<!DOCTYPE html><html><head><title>a</title></head><body><p>b</p></body></html>';
+
+        self::assertSame(
+            '<!DOCTYPE html><title>a</title><body><p>b</p>',
+            new Html(options: [Option::DocumentEndTags])->shrink($html),
+        );
+        self::assertSame(
+            '<!DOCTYPE html><title>a</title></head><p>b</p></body></html>',
+            new Html(options: [Option::BodyStartTag])->shrink($html),
+        );
     }
 }

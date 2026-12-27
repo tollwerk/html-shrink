@@ -32,7 +32,8 @@ enum Option
     /**
      * Remove the whitespace next to the tags of blocks, list items and parts of tables
      *
-     * Such a space gets visible only if CSS shows these elements in a line, as with inline-block.
+     * Such a space gets visible only if CSS shows these elements in a line, as with inline-block. Text browsers do so
+     * with elements such as section, figure and details, so a space next to a text or between two of them stays.
      */
     case BlockWhitespace;
 
@@ -59,11 +60,26 @@ enum Option
     case DefaultAttributes;
 
     /**
-     * Remove the end tags of body and html as well
+     * Shrink the content of a script with the type text/html as a fragment, with the same options
      *
-     * They stay by default because other software looks for them to insert its own markup, such as a debug toolbar.
+     * JavaScript puts it into the page later on. A script that compares the text itself finds another one.
+     */
+    case HtmlScripts;
+
+    /**
+     * Remove the end tags of head, body and html as well
+     *
+     * They stay by default because other software looks for them to insert its own markup, such as structured data at
+     * the end of the head or a debug toolbar at the end of the body.
      */
     case DocumentEndTags;
+
+    /**
+     * Remove the start tag of body as well
+     *
+     * It stays by default because other software looks for it to insert its own markup, such as a sprite of icons.
+     */
+    case BodyStartTag;
 
     /**
      * Remove class, id, style, dir and event handlers without a value

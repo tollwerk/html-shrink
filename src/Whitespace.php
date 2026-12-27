@@ -43,17 +43,18 @@ final readonly class Whitespace
     private const array SELECT = ['select', 'optgroup', 'option', 'hr'];
 
     /**
-     * Elements that a browser shows on lines of their own or as parts of a table
+     * Elements that every browser shows on lines of their own or as parts of a table
      *
-     * The element dialog is missing, because it is out of the flow, and br, because style sheets hide it.
+     * Elements such as section, figure, details and form are missing: Text browsers show them in the line, so a space
+     * stays between two of them or next to a text. So are dialog, because it is out of the flow, and br, because style
+     * sheets hide it.
      *
      * @var list<non-empty-string>
      */
     private const array BLOCKS = [
-        'address', 'article', 'aside', 'blockquote', 'body', 'caption', 'center', 'col', 'colgroup', 'dd', 'details',
-        'dir', 'div', 'dl', 'dt', 'fieldset', 'figcaption', 'figure', 'footer', 'form', 'h1', 'h2', 'h3', 'h4', 'h5',
-        'h6', 'header', 'hgroup', 'hr', 'legend', 'li', 'listing', 'main', 'menu', 'nav', 'ol', 'optgroup', 'option',
-        'p', 'pre', 'search', 'section', 'summary', 'table', 'tbody', 'td', 'tfoot', 'th', 'thead', 'tr', 'ul', 'xmp',
+        'address', 'blockquote', 'body', 'caption', 'center', 'col', 'colgroup', 'dd', 'dir', 'div', 'dl', 'dt',
+        'fieldset', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'legend', 'li', 'listing', 'menu', 'ol', 'optgroup',
+        'option', 'p', 'pre', 'table', 'tbody', 'td', 'tfoot', 'th', 'thead', 'tr', 'ul', 'xmp',
     ];
 
     /**

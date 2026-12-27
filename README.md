@@ -33,10 +33,10 @@ Both classes implement the interface `Shrinker`:
 A browser reads the same elements, attributes and texts before and after, except for whitespace that it does not show.
 
 - **Whitespace:** Runs of whitespace in a text become one space. The space goes in the `head`, at the edges of the `body`, between the parts of a `select` and at the edges of its options. Non-breaking spaces stay.
-- **Tags:** The [optional tags](https://html.spec.whatwg.org/multipage/syntax.html#optional-tags) of HTML go, unless whitespace next to them makes them necessary. `</body>` and `</html>` stay, because other software looks for them.
+- **Tags:** The [optional tags](https://html.spec.whatwg.org/multipage/syntax.html#optional-tags) of HTML go, unless whitespace next to them makes them necessary. `</p>` also stays next to elements that text browsers do not know, such as `section` and `details`, so that the line ends there. `</head>`, `<body>`, `</body>` and `</html>` stay, because other software looks for them.
 - **Attributes:** Quotes, empty values, the slash of void elements, repeated attributes and needless whitespace within a tag go. The values stay the same.
 - **Character references:** `&amp;` becomes `&` where no character reference can arise.
-- **Unchanged:** the content of `pre`, `textarea`, `script`, `style`, `title`, `iframe`, `noembed`, `noframes` and `xmp`, except for tags and character references within `pre`. The class shrinks neither CSS nor JavaScript, also not in attributes.
+- **Unchanged:** by default, the content of `pre`, `textarea`, `script`, `style`, `title`, `iframe`, `noembed`, `noframes` and `xmp`, except for tags and character references within `pre`. The class shrinks neither CSS nor JavaScript, also not in attributes.
 - **Fragments** can begin and end within any element. The spaces at their edges stay, and so does every tag that depends on the markup around them.
 - **Invalid markup** never gets repaired. Behind markup whose elements a browser would move, such as end tags in the wrong order, every tag stays.
 
@@ -52,12 +52,14 @@ new Html(options: [Option::BlockWhitespace, Option::BooleanAttributes]);
 
 | Option | Effect | Risk |
 | --- | --- | --- |
-| `BlockWhitespace` | Removes the whitespace next to the tags of blocks, list items and parts of tables, and with it most of their end tags | Elements that CSS shows in a line, such as list items with `inline-block`, move together, and so do words around a block that is hidden |
+| `BlockWhitespace` | Removes the whitespace next to the tags of blocks, list items and parts of tables, and with it most of their end tags. The space between a text and an element that text browsers show in the line, such as `section`, `figure`, `details` and `form`, stays | Elements that CSS shows in a line, such as list items with `inline-block`, move together, and so do words around a block that is hidden |
 | `BooleanAttributes` | Shortens `disabled="disabled"` to `disabled` | CSS and JavaScript that look for the value |
 | `ClassWhitespace` | Removes needless whitespace in `class` | CSS and JavaScript that compare the whole value |
 | `DefaultAttributes` | Removes default values, such as `method="get"` of a form or `type="text/javascript"` of a script, but never the type of an `input` | CSS and JavaScript that look for the attribute |
 | `EmptyAttributes` | Removes `class`, `id`, `style`, `dir` and event handlers without a value | CSS and JavaScript that look for the attribute |
-| `DocumentEndTags` | Removes `</body>` and `</html>` as well | Software that looks for these tags |
+| `HtmlScripts` | Shrinks the content of `<script type="text/html">` as a fragment, with the same options | JavaScript that compares the text itself |
+| `DocumentEndTags` | Removes `</head>`, `</body>` and `</html>` as well | Software that looks for these tags |
+| `BodyStartTag` | Removes `<body>` as well | Software that looks for this tag |
 | `KeepQuotes` | Keeps the quotes around values, which can make a page smaller after a compression with Brotli | None |
 
 **Limits:** The class does not know the CSS of the page or the markup around a fragment.
