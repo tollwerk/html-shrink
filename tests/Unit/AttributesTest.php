@@ -3,8 +3,8 @@
 /**
  * Tests of the form of tags
  *
- * @category  Jkphl
- * @package   Jkphl\HtmlShrink
+ * @category  Tollwerk
+ * @package   Tollwerk\HtmlShrink
  * @author    Joschi Kuphal <joschi@tollwerk.de>
  * @copyright 2026 Joschi Kuphal
  * @license   https://spdx.org/licenses/MIT.html MIT
@@ -13,26 +13,26 @@
 
 declare(strict_types=1);
 
-namespace Jkphl\HtmlShrink\Tests\Unit;
+namespace Tollwerk\HtmlShrink\Tests\Unit;
 
 use Iterator;
-use Jkphl\HtmlShrink\Html;
-use Jkphl\HtmlShrink\Option;
 use PHPUnit\Framework\Attributes\CoversNamespace;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tollwerk\HtmlShrink\Html;
+use Tollwerk\HtmlShrink\Option;
 
 /**
  * Tests of the form of tags
  *
- * @category  Jkphl
- * @package   Jkphl\HtmlShrink
+ * @category  Tollwerk
+ * @package   Tollwerk\HtmlShrink
  * @author    Joschi Kuphal <joschi@tollwerk.de>
  * @copyright 2026 Joschi Kuphal
  * @license   https://spdx.org/licenses/MIT.html MIT
  * @link      https://github.com/tollwerk/html-shrink
  */
-#[CoversNamespace('Jkphl\\HtmlShrink')]
+#[CoversNamespace('Tollwerk\\HtmlShrink')]
 final class AttributesTest extends TestCase
 {
     /**

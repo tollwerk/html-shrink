@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## Unreleased
 
+## 2.0.0 - 2026-12-31
+
+- **Breaking:** The package is now called `tollwerk/html-shrink` and its namespace `Tollwerk\HtmlShrink`, before `jkphl/html-shrink` and `Jkphl\HtmlShrink`. The behavior stays the same.
+
 ## 1.0.0 - 2026-12-27
 
 - `Html` shrinks whitespace by the rules of HTML, and removes comments on request, except those that begin with given strings.

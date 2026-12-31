@@ -3,8 +3,8 @@
 /**
  * Tests of the behaviour of sourceopt
  *
- * @category  Jkphl
- * @package   Jkphl\HtmlShrink
+ * @category  Tollwerk
+ * @package   Tollwerk\HtmlShrink
  * @author    Joschi Kuphal <joschi@tollwerk.de>
  * @copyright 2026 Joschi Kuphal
  * @license   https://spdx.org/licenses/MIT.html MIT
@@ -13,19 +13,19 @@
 
 declare(strict_types=1);
 
-namespace Jkphl\HtmlShrink\Tests\Unit;
+namespace Tollwerk\HtmlShrink\Tests\Unit;
 
 use Iterator;
-use Jkphl\HtmlShrink\Sourceopt;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tollwerk\HtmlShrink\Sourceopt;
 
 /**
  * Tests of the behaviour of sourceopt
  *
- * @category  Jkphl
- * @package   Jkphl\HtmlShrink
+ * @category  Tollwerk
+ * @package   Tollwerk\HtmlShrink
  * @author    Joschi Kuphal <joschi@tollwerk.de>
  * @copyright 2026 Joschi Kuphal
  * @license   https://spdx.org/licenses/MIT.html MIT

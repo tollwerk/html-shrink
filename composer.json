@@ -1,5 +1,5 @@
 {
-    "name": "jkphl/html-shrink",
+    "name": "tollwerk/html-shrink",
     "description": "Shrinks HTML, from whitespace onwards, without dependencies",
     "license": "MIT",
     "type": "library",
@@ -26,12 +26,12 @@
     ],
     "autoload": {
         "psr-4": {
-            "Jkphl\\HtmlShrink\\": "src/"
+            "Tollwerk\\HtmlShrink\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Jkphl\\HtmlShrink\\Tests\\": "tests/"
+            "Tollwerk\\HtmlShrink\\Tests\\": "tests/"
         }
     },
     "config": {

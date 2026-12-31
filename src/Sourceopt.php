@@ -3,8 +3,8 @@
 /**
  * Shrinks HTML as the TYPO3 extension sourceopt does
  *
- * @category  Jkphl
- * @package   Jkphl\HtmlShrink
+ * @category  Tollwerk
+ * @package   Tollwerk\HtmlShrink
  * @author    Joschi Kuphal <joschi@tollwerk.de>
  * @copyright 2026 Joschi Kuphal
  * @license   https://spdx.org/licenses/MIT.html MIT
@@ -13,7 +13,7 @@
 
 declare(strict_types=1);
 
-namespace Jkphl\HtmlShrink;
+namespace Tollwerk\HtmlShrink;
 
 /**
  * Shrinks HTML as the TYPO3 extension sourceopt does
@@ -25,8 +25,8 @@ namespace Jkphl\HtmlShrink;
  * tags gives up, for example at a "<" within an attribute, the page keeps its line breaks, as with sourceopt. Use Html
  * for a website without that past.
  *
- * @category  Jkphl
- * @package   Jkphl\HtmlShrink
+ * @category  Tollwerk
+ * @package   Tollwerk\HtmlShrink
  * @author    Joschi Kuphal <joschi@tollwerk.de>
  * @copyright 2026 Joschi Kuphal
  * @license   https://spdx.org/licenses/MIT.html MIT

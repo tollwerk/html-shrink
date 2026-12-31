@@ -3,8 +3,8 @@
 /**
  * Follows the open elements
  *
- * @category  Jkphl
- * @package   Jkphl\HtmlShrink
+ * @category  Tollwerk
+ * @package   Tollwerk\HtmlShrink
  * @author    Joschi Kuphal <joschi@tollwerk.de>
  * @copyright 2026 Joschi Kuphal
  * @license   https://spdx.org/licenses/MIT.html MIT
@@ -13,7 +13,7 @@
 
 declare(strict_types=1);
 
-namespace Jkphl\HtmlShrink;
+namespace Tollwerk\HtmlShrink;
 
 use Generator;
 
@@ -25,8 +25,8 @@ use Generator;
  *
  * @internal
  *
- * @category  Jkphl
- * @package   Jkphl\HtmlShrink
+ * @category  Tollwerk
+ * @package   Tollwerk\HtmlShrink
  * @author    Joschi Kuphal <joschi@tollwerk.de>
  * @copyright 2026 Joschi Kuphal
  * @license   https://spdx.org/licenses/MIT.html MIT

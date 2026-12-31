@@ -3,8 +3,8 @@
 /**
  * Options for shrinking HTML
  *
- * @category  Jkphl
- * @package   Jkphl\HtmlShrink
+ * @category  Tollwerk
+ * @package   Tollwerk\HtmlShrink
  * @author    Joschi Kuphal <joschi@tollwerk.de>
  * @copyright 2026 Joschi Kuphal
  * @license   https://spdx.org/licenses/MIT.html MIT
@@ -13,15 +13,15 @@
 
 declare(strict_types=1);
 
-namespace Jkphl\HtmlShrink;
+namespace Tollwerk\HtmlShrink;
 
 /**
  * Options for shrinking HTML
  *
  * By default, Html removes only what changes neither the elements nor the look of a page.
  *
- * @category  Jkphl
- * @package   Jkphl\HtmlShrink
+ * @category  Tollwerk
+ * @package   Tollwerk\HtmlShrink
  * @author    Joschi Kuphal <joschi@tollwerk.de>
  * @copyright 2026 Joschi Kuphal
  * @license   https://spdx.org/licenses/MIT.html MIT

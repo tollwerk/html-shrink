@@ -3,8 +3,8 @@
 /**
  * Page as a browser reads it
  *
- * @category  Jkphl
- * @package   Jkphl\HtmlShrink
+ * @category  Tollwerk
+ * @package   Tollwerk\HtmlShrink
  * @author    Joschi Kuphal <joschi@tollwerk.de>
  * @copyright 2026 Joschi Kuphal
  * @license   https://spdx.org/licenses/MIT.html MIT
@@ -13,7 +13,7 @@
 
 declare(strict_types=1);
 
-namespace Jkphl\HtmlShrink\Tests\Support;
+namespace Tollwerk\HtmlShrink\Tests\Support;
 
 use Dom\HTMLDocument;
 use Dom\Text;
@@ -25,8 +25,8 @@ use Dom\XPath;
  * Two pages with the same outline have the same elements, attributes, comments and texts. Runs of whitespace count as
  * one space, except in elements that show or keep them, and as nothing where a browser never shows them.
  *
- * @category  Jkphl
- * @package   Jkphl\HtmlShrink
+ * @category  Tollwerk
+ * @package   Tollwerk\HtmlShrink
  * @author    Joschi Kuphal <joschi@tollwerk.de>
  * @copyright 2026 Joschi Kuphal
  * @license   https://spdx.org/licenses/MIT.html MIT

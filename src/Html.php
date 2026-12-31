@@ -3,8 +3,8 @@
 /**
  * Shrinks HTML by the rules of HTML
  *
- * @category  Jkphl
- * @package   Jkphl\HtmlShrink
+ * @category  Tollwerk
+ * @package   Tollwerk\HtmlShrink
  * @author    Joschi Kuphal <joschi@tollwerk.de>
  * @copyright 2026 Joschi Kuphal
  * @license   https://spdx.org/licenses/MIT.html MIT
@@ -13,7 +13,7 @@
 
 declare(strict_types=1);
 
-namespace Jkphl\HtmlShrink;
+namespace Tollwerk\HtmlShrink;
 
 use Generator;
 
@@ -29,8 +29,8 @@ use Generator;
  * The markup is read once from start to end, without a tree and without an expression that can give up. A fragment can
  * begin and end within any element: What depends on the unknown markup around it stays.
  *
- * @category  Jkphl
- * @package   Jkphl\HtmlShrink
+ * @category  Tollwerk
+ * @package   Tollwerk\HtmlShrink
  * @author    Joschi Kuphal <joschi@tollwerk.de>
  * @copyright 2026 Joschi Kuphal
  * @license   https://spdx.org/licenses/MIT.html MIT

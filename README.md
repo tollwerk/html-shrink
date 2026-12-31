@@ -1,19 +1,19 @@
 # HTML Shrink
 
-`jkphl/html-shrink` shrinks HTML: a string goes in, a smaller string comes out. It works with every framework, or without one, and has no dependencies.
+`tollwerk/html-shrink` shrinks HTML: a string goes in, a smaller string comes out. It works with every framework, or without one, and has no dependencies.
 
 ## Installation
 
 Requirements: PHP 8.5 or later and Composer.
 
 ```sh
-composer require jkphl/html-shrink
+composer require tollwerk/html-shrink
 ```
 
 ## Usage
 
 ```php
-use Jkphl\HtmlShrink\Html;
+use Tollwerk\HtmlShrink\Html;
 
 $html = new Html()->shrink($html);
 ```
@@ -42,7 +42,7 @@ The class reads the markup once from start to end and does not build a tree.
 Options go further, each with a risk that depends on the page:
 
 ```php
-use Jkphl\HtmlShrink\Option;
+use Tollwerk\HtmlShrink\Option;
 
 new Html(options: [Option::BlockWhitespace, Option::BooleanAttributes]);
 ```
