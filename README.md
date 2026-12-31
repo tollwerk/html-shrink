@@ -119,4 +119,6 @@ Bugs and ideas are welcome in the [issues](https://github.com/tollwerk/html-shri
 
 ## License
 
-[MIT](LICENSE.md)
+HTML Shrink is free software under the [MIT License](LICENSE.md). You may use, change and redistribute it, also in commercial projects, as long as the copyright notice and the license text stay with it. It comes without any warranty.
+
+Copyright 2026 [tollwerk GmbH](https://tollwerk.de) and [Joschi Kuphal](https://jkphl.is)
