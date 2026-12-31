@@ -6,7 +6,7 @@
  * @category  Tollwerk
  * @package   Tollwerk\HtmlShrink
  * @author    Joschi Kuphal <joschi@tollwerk.de>
- * @copyright 2026 Joschi Kuphal
+ * @copyright 2026 tollwerk GmbH, Joschi Kuphal
  * @license   https://spdx.org/licenses/MIT.html MIT
  * @link      https://github.com/tollwerk/html-shrink
  */
@@ -27,7 +27,7 @@ use Tollwerk\HtmlShrink\Sourceopt;
  * @category  Tollwerk
  * @package   Tollwerk\HtmlShrink
  * @author    Joschi Kuphal <joschi@tollwerk.de>
- * @copyright 2026 Joschi Kuphal
+ * @copyright 2026 tollwerk GmbH, Joschi Kuphal
  * @license   https://spdx.org/licenses/MIT.html MIT
  * @link      https://github.com/tollwerk/html-shrink
  */

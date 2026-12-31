@@ -15,7 +15,7 @@ Dieses Projekt übernimmt die Basis der guidelines und diese Profile, wie in `gu
 
 ## Regeln dieses Projekts
 
-- **Docblocks:** `@category Tollwerk`, `@package Tollwerk\HtmlShrink`, `@author Joschi Kuphal <joschi@tollwerk.de>`, `@copyright 2026 Joschi Kuphal`, Lizenz MIT.
+- **Docblocks:** `@category Tollwerk`, `@package Tollwerk\HtmlShrink`, `@author Joschi Kuphal <joschi@tollwerk.de>`, `@copyright 2026 tollwerk GmbH, Joschi Kuphal`, Lizenz MIT.
 - **Kern für die Mutationstests** ist der ganze Namensraum `Tollwerk\HtmlShrink`.
 - **Keine Abhängigkeit zur Laufzeit** außer PHP selbst.
 - **`Html` liest das HTML einmal von vorn nach hinten,** ohne Baum und ohne regulären Ausdruck, der über mehr als einen Text, ein Tag oder einen Kommentar reicht. Ein Baum schriebe das HTML um, und ein Ausdruck über das ganze Dokument gibt bei großen oder ungültigen Seiten auf.

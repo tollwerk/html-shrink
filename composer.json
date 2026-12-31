@@ -5,6 +5,11 @@
     "type": "library",
     "authors": [
         {
+            "name": "tollwerk GmbH",
+            "email": "info@tollwerk.de",
+            "homepage": "https://tollwerk.de"
+        },
+        {
             "name": "Joschi Kuphal",
             "email": "joschi@tollwerk.de",
             "homepage": "https://jkphl.is",

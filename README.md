@@ -18,12 +18,36 @@ use Tollwerk\HtmlShrink\Html;
 $html = new Html()->shrink($html);
 ```
 
-Both classes implement the interface `Shrinker`:
+From this markup with 206 characters
+
+```html
+<ul class="menu">
+    <li><a href="/" title="Start">Home</a></li>
+    <li><a href="/blog?page=1&amp;sort=date">Blog</a></li>
+</ul>
+<p>
+    Find it   <input type="search" name="q" disabled="disabled" />
+</p>
+```
+
+174 characters remain:
+
+```html
+<ul class=menu> <li><a href=/ title=Start>Home</a></li> <li><a href="/blog?page=1&sort=date">Blog</a></li> </ul> <p> Find it <input type=search name=q disabled=disabled> </p>
+```
+
+With the [options](#html) `BlockWhitespace` and `BooleanAttributes`, it is 149:
+
+```html
+<ul class=menu><li><a href=/ title=Start>Home</a><li><a href="/blog?page=1&sort=date">Blog</a></ul><p>Find it <input type=search name=q disabled></p>
+```
+
+The package has two classes, which both implement the interface `Shrinker`:
 
 | Class | Use |
 | --- | --- |
 | `Html` | Shrinks by the rules of HTML. The choice for every new project |
-| `Sourceopt` | Repeats the output of the TYPO3 extension `sourceopt` 5.2.1 with `formatHtml = 1`, for a website that leaves the extension behind and must keep its texts as they look |
+| `Sourceopt` | Repeats the output of the TYPO3 extension [`sourceopt`](https://extensions.typo3.org/extension/sourceopt) 5.2.1 with `formatHtml = 1`, for a website that leaves the extension behind and must keep its texts as they look |
 
 ### `Html`
 
@@ -71,14 +95,23 @@ new Html(options: [Option::BlockWhitespace, Option::BooleanAttributes]);
 
 ### Comments
 
-Comments stay by default. With a list, `Html` removes every comment except those whose content begins with one of the strings:
+**`Html` keeps all comments unless you pass a list as the first argument.** The list names the comments to keep, by the beginning of their content; all others go. To remove every comment, pass an empty list:
+
+| Call | Comments |
+| --- | --- |
+| `new Html()` | All stay |
+| `new Html([])` | All go |
+| `new Html(['INT_SCRIPT.', ' ###'])` | Only those that begin with `<!--INT_SCRIPT.` or `<!-- ###` stay |
+
+The list goes together with options:
 
 ```php
-new Html([]);                        // Removes every comment
-new Html(['INT_SCRIPT.', ' ###']);   // Keeps the placeholders of TYPO3
+new Html([], [Option::BlockWhitespace]);   // Removes every comment and the whitespace next to blocks
 ```
 
-TYPO3 marks the parts of a page it does not cache with `<!--INT_SCRIPT.…-->`, and the parts of the head and the foot of such a page with `<!-- ###TITLE…### -->` and the like. Kept comments stay byte by byte, so that TYPO3 finds them, and so do the spaces and tags next to them. A comment stays as well if the text around it would become a tag or a character reference without it, and within `pre`.
+The last call in the table keeps the placeholders of TYPO3. TYPO3 marks the parts of a page it does not cache with `<!--INT_SCRIPT.…-->`, and the parts of the head and the foot of such a page with `<!-- ###TITLE…### -->` and the like. Kept comments stay byte by byte, so that TYPO3 finds them, and so do the spaces and tags next to them.
+
+Even with a list, a comment stays within `pre`, and wherever the text around it would become a tag or a character reference without it.
 
 ## Development
 
