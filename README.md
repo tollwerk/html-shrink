@@ -7,7 +7,6 @@
 Requirements: PHP 8.5 or later and Composer.
 
 ```sh
-composer config repositories.html-shrink vcs git@code.tollwerk.net:joschi-kuphal/html-shrink.git
 composer require jkphl/html-shrink
 ```
 
@@ -83,12 +82,7 @@ TYPO3 marks the parts of a page it does not cache with `<!--INT_SCRIPT.…-->`, 
 
 ## Development
 
-```sh
-composer install
-composer check
-```
-
-`composer check` runs every check of the [tollwerk guidelines](https://code.tollwerk.net/tollwerk/guidelines); `composer fix` repairs what tools can repair. The rules for contributions are in [AGENTS.md](AGENTS.md), the changes in [CHANGELOG.md](CHANGELOG.md).
+Bugs and ideas are welcome in the [issues](https://github.com/tollwerk/html-shrink/issues). The development tools come from a package that is not public, so `composer install` in a clone of this repository works for the maintainers only. The [changelog](CHANGELOG.md) lists the changes.
 
 ## License
 

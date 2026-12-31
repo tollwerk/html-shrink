@@ -8,7 +8,7 @@
  * @author    Joschi Kuphal <joschi@tollwerk.de>
  * @copyright 2026 Joschi Kuphal
  * @license   https://spdx.org/licenses/MIT.html MIT
- * @link      https://code.tollwerk.net/joschi-kuphal/html-shrink
+ * @link      https://github.com/tollwerk/html-shrink
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use UnexpectedValueException;
  * @author    Joschi Kuphal <joschi@tollwerk.de>
  * @copyright 2026 Joschi Kuphal
  * @license   https://spdx.org/licenses/MIT.html MIT
- * @link      https://code.tollwerk.net/joschi-kuphal/html-shrink
+ * @link      https://github.com/tollwerk/html-shrink
  */
 #[CoversNamespace('Jkphl\\HtmlShrink')]
 final class DamageTest extends TestCase
